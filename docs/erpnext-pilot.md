@@ -2,7 +2,7 @@
 
 ## Lokal sinov sayti
 
-- URL: <http://gulinur-pos.localhost:8000>
+- URL: <http://127.0.0.1:8001> (`gulinur-pos.localhost` site’iga maxsus ulangan)
 - Bench: `~/frappe-bench`
 - Site: `gulinur-pos.localhost`
 - Ilovalar: Frappe 15 va ERPNext 15
@@ -16,7 +16,7 @@ MariaDB va Redis ishlayotgan bo‘lishi kerak. Bench’ning `redis_queue` (11000
 
 ```sh
 cd ~/frappe-bench
-bench serve --port 8000 --noreload
+bench --site gulinur-pos.localhost serve --port 8001 --noreload
 ```
 
 Brauzerda URL’ni oching. Parolni ko‘rish kerak bo‘lsa, Mac Terminal’da `cat ~/.config/gulinur-pos/admin-password` bajaring. Parolni chatga yoki GitHub’ga yubormang. Site sozlangandan so‘ng administrator parolini UI’da almashtirish ma’qul.
