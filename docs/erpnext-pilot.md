@@ -1,0 +1,33 @@
+# ERPNext do‘kon piloti
+
+## Lokal sinov sayti
+
+- URL: <http://gulinur-pos.localhost:8000>
+- Bench: `~/frappe-bench`
+- Site: `gulinur-pos.localhost`
+- Ilovalar: Frappe 15 va ERPNext 15
+- Mavjud `erpnext.localhost` / `driving_school` loyihasidan alohida. Default site o‘zgartirilmadi.
+- Login: `Administrator`. Lokal administrator paroli faqat ushbu MacBook’da `~/.config/gulinur-pos/admin-password` faylida (GitHub’da emas).
+- Bu lokal **sinov muhiti**, haqiqiy savdo yoki fiskal chek uchun tayyor emas. Scheduler hozircha o‘chiq.
+
+## Qanday ochiladi
+
+MariaDB va Redis ishlayotgan bo‘lishi kerak. Bench’ning `redis_queue` (11000) va `redis_cache` (13000) xizmatlari ham kerak. Ular ishlamayotgan bo‘lsa, bir marta `redis-server config/redis_queue.conf --daemonize yes` va `redis-server config/redis_cache.conf --daemonize yes` bilan yoqing. So‘ng:
+
+```sh
+cd ~/frappe-bench
+bench serve --port 8000 --noreload
+```
+
+Brauzerda URL’ni oching. Parolni ko‘rish kerak bo‘lsa, Mac Terminal’da `cat ~/.config/gulinur-pos/admin-password` bajaring. Parolni chatga yoki GitHub’ga yubormang. Site sozlangandan so‘ng administrator parolini UI’da almashtirish ma’qul.
+
+## O‘rganish/sinash ketma-ketligi
+
+1. Setup Wizard: mamlakat O‘zbekiston, valyuta UZS, vaqt zonasi Asia/Tashkent, birinchi tadbirkor.
+2. Item, UoM, Item Price va Warehouse: dona/kg mahsulotlari hamda 3 do‘kon.
+3. POS Profile va smena: har do‘konda 2 kassirni bir vaqtda sinash.
+4. Customer, Payment Entry va Accounts Receivable: naqd+karta+qarz, keyingi qisman to‘lov.
+5. Stock Entry: do‘konlararo jo‘natish va qabul qilish.
+6. Kunlik hisobot; undan keyin o‘zbek-lotin UI/Telegram moslashtirishini baholash.
+
+O‘zbekiston fiskal cheki va internet uzilgandagi ish rejimi hal bo‘lmaguncha pilotni real do‘konga qo‘ymang. Batafsil gap-checklist: [tayyor tizimlar taqqoslanishi](tayyor-tizimlar-taqqoslash.md).
