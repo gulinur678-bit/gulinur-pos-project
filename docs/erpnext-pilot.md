@@ -9,6 +9,8 @@
 - Mavjud `erpnext.localhost` / `driving_school` loyihasidan alohida. Default site o‘zgartirilmadi.
 - Login: `Administrator`. Lokal administrator paroli faqat ushbu MacBook’da `~/.config/gulinur-pos/admin-password` faylida (GitHub’da emas).
 - Bu lokal **sinov muhiti**, haqiqiy savdo yoki fiskal chek uchun tayyor emas. Scheduler hozircha o‘chiq.
+- Pilotda mavjud `Agents` kompaniyasi ishlatiladi: mamlakat `Uzbekistan`, valyuta `UZS`, vaqt zonasi `Asia/Tashkent`.
+- `Agents` ostidagi `All Warehouses - A` guruhida 3 ta alohida, oddiy ombor yaratildi: `1-do‘kon - A`, `2-do‘kon - A`, `3-do‘kon - A`. Hali boshlang‘ich tovar yoki qoldiq kiritilmagan.
 
 ## Qanday ochiladi
 
@@ -23,8 +25,8 @@ Brauzerda URL’ni oching. Parolni ko‘rish kerak bo‘lsa, Mac Terminal’da `
 
 ## O‘rganish/sinash ketma-ketligi
 
-1. Setup Wizard: mamlakat O‘zbekiston, valyuta UZS, vaqt zonasi Asia/Tashkent, birinchi tadbirkor.
-2. Item, UoM, Item Price va Warehouse: dona/kg mahsulotlari hamda 3 do‘kon.
+1. Kompaniya va saytni tekshirish: `Agents`, O‘zbekiston, UZS, Asia/Tashkent — bajarildi.
+2. Warehouse: 3 do‘kon ombori — bajarildi. Keyingisi Item, UoM va Item Price: dona/kg mahsulotlari.
 3. POS Profile va smena: har do‘konda 2 kassirni bir vaqtda sinash.
 4. Customer, Payment Entry va Accounts Receivable: naqd+karta+qarz, keyingi qisman to‘lov.
 5. Stock Entry: do‘konlararo jo‘natish va qabul qilish.
