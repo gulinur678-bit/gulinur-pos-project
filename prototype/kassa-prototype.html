@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- THROWAWAY UI PROTOTYPE. Question: which cashier layout is clearest? Three variants via ?variant=A|B|C. No real sales, persistence, or fiscal receipts. -->
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kassa — ko‘rinish namunalari</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; color: #172525; background: #f4f6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #1b9b76; outline-offset: 2px; }
+    .muted { color: #71817d; }
+    .tiny { font-size: 12px; }
+    .eyebrow { color: #648079; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .money { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { border-radius: 100px; padding: 7px 12px; background: #e8f3ee; color: #197451; font-size: 12px; font-weight: 700; }
+    .mark { width: 38px; height: 38px; display: grid; place-items: center; color: white; background: #188b6b; border-radius: 12px; font-weight: 900; }
+    .product { border: 1px solid #e2e9e5; background: white; border-radius: 16px; padding: 15px; text-align: left; transition: transform .12s, border-color .12s; }
+    .product:hover { transform: translateY(-2px); border-color: #188b6b; }
+    .product .emoji { display: block; font-size: 30px; margin-bottom: 13px; }
+    .product strong { display: block; margin-bottom: 5px; }
+    .product small { color: #71817d; }
+    .primary { border: 0; background: #168867; color: white; padding: 15px 20px; border-radius: 13px; font-weight: 800; }
+    .primary:hover { background: #0e7155; }
+    .plain { border: 1px solid #dbe6df; background: white; color: #1c3931; border-radius: 12px; padding: 11px 14px; font-weight: 700; }
+    .plain:hover { border-color: #168867; }
+    .screen { min-height: 100vh; padding-bottom: 115px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .header h1 { margin: 4px 0 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.04em; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav button { border: 0; border-radius: 10px; background: transparent; padding: 11px 14px; color: #62746e; font-weight: 700; }
+    .nav button.active { background: #e4f3ec; color: #087350; }
+    .search { width: 100%; padding: 16px 18px; border: 1px solid #d8e4dd; border-radius: 14px; background: #fff; }
+    .cart-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #edf0ed; padding: 13px 0; }
+    .cart-line button { border: 0; background: #f5eeee; color: #ae4747; border-radius: 7px; padding: 5px 8px; }
+    .total { display: flex; justify-content: space-between; align-items: center; font-size: 20px; padding: 22px 0; }
+    .checkout { width: 100%; }
+    .panel { background: white; border: 1px solid #e3eae5; border-radius: 20px; padding: 22px; }
+    .panel h2 { margin: 0 0 18px; font-size: 20px; }
+    .switcher { position: fixed; z-index: 10; left: 50%; bottom: 17px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px; border-radius: 100px; background: #172c28; color: white; box-shadow: 0 15px 40px #10241d40; white-space: nowrap; }
+    .switcher button { width: 36px; height: 36px; border: 0; border-radius: 100px; background: #355148; color: white; font-size: 21px; }
+    .switcher span { min-width: 165px; text-align: center; font-size: 13px; font-weight: 700; }
+    .debug { position: fixed; right: 15px; bottom: 17px; z-index: 11; font-size: 11px; color: #384d45; }
+    .debug summary { cursor: pointer; background: #eaf3ed; padding: 10px; border-radius: 10px; }
+    .debug pre { max-width: min(420px, 90vw); max-height: 300px; overflow: auto; padding: 12px; background: #fff; border: 1px solid #ccd7ce; }
+    /* A: classic split workspace */
+    .a { display: grid; grid-template-columns: 84px minmax(0, 1fr) 350px; background: #f5f7f5; }
+    .a .rail { background: #fff; border-right: 1px solid #e4eae6; display: flex; flex-direction: column; align-items: center; gap: 17px; padding: 23px 10px; }
+    .a .rail button { border: 0; background: transparent; border-radius: 14px; min-width: 59px; padding: 10px 3px; color: #73827c; font-size: 11px; font-weight: 700; }
+    .a .rail button.active { background: #e6f5ec; color: #087653; }
+    .a .rail button b { display: block; font-size: 23px; margin-bottom: 4px; }
+    .a .content { padding: 30px clamp(20px, 3vw, 50px); }
+    .a .search { margin: 26px 0 18px; }
+    .a .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
+    .a .cart { background: white; border-left: 1px solid #e1eae3; padding: 29px 22px; display: flex; flex-direction: column; }
+    .a .cart-items { flex: 1; min-height: 150px; }
+    /* B: compact ledger, rows over cards */
+    .b { background: #faf9f5; color: #202a27; }
+    .b .topbar { background: #143d34; color: white; padding: 15px clamp(20px, 5vw, 80px); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .b .topbar .nav button { color: #c4dbd0; }
+    .b .topbar .nav button.active { background: #2a6b54; color: white; }
+    .b .wrap { max-width: 1320px; margin: auto; padding: 38px 30px; }
+    .b .columns { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 30px; margin-top: 27px; }
+    .b .product-row { width: 100%; display: grid; grid-template-columns: 46px 1fr 120px 34px; align-items: center; gap: 15px; border: 0; border-bottom: 1px solid #e4e8e2; background: transparent; padding: 16px 8px; text-align: left; }
+    .b .product-row:hover { background: #edf5ed; }
+    .b .product-row .emoji { font-size: 28px; }
+    .b .receipt { background: #fff; border: 1px solid #e3e7de; padding: 27px; box-shadow: 8px 8px 0 #e9e8dc; align-self: start; }
+    /* C: oversized touch-first command center */
+    .c { background: #eaf2ed; padding: 28px clamp(18px, 3vw, 46px); }
+    .c .hero { background: #133b31; color: white; border-radius: 26px; padding: 28px; }
+    .c .hero .eyebrow { color: #9ad1b4; }
+    .c .hero .nav button { color: #b8d6c7; }
+    .c .hero .nav button.active { background: #28b984; color: #073b29; }
+    .c .columns { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; margin-top: 22px; }
+    .c .search { margin-bottom: 18px; font-size: 19px; }
+    .c .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 15px; }
+    .c .tiles .product { min-height: 150px; border: 0; box-shadow: 0 4px 15px #21402b0d; }
+    .c .tiles .product .emoji { font-size: 37px; }
+    .c .cart { background: #fff; padding: 25px; border-radius: 22px; align-self: start; }
+    .c .cart .primary { background: #133b31; font-size: 18px; padding: 20px; }
+    .secondary { max-width: 1040px; margin: 40px auto; padding: 0 20px; }
+    .secondary .header { margin-bottom: 24px; }
+    .secondary .panel { margin-top: 20px; }
+    .secondary .record { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px solid #e7ece7; padding: 18px 0; }
+    .secondary .record:last-child { border-bottom: 0; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; background: #13251fc2; display: grid; place-items: center; padding: 15px; }
+    .modal { width: min(500px, 100%); padding: 26px; background: white; border-radius: 22px; box-shadow: 0 25px 80px #0004; }
+    .modal h2 { margin: 0 0 7px; }
+    .modal label { display: block; margin: 18px 0 5px; font-weight: 700; }
+    .modal input { width: 100%; border: 1px solid #cad7cd; border-radius: 10px; padding: 12px; }
+    .modal .actions { display: flex; gap: 10px; margin-top: 22px; }
+    .modal .actions button { flex: 1; }
+    @media (max-width: 900px) {
+      .a { grid-template-columns: 65px 1fr; }
+      .a .cart { grid-column: 2; border-left: 0; border-top: 1px solid #ddd; }
+      .b .columns, .c .columns { grid-template-columns: 1fr; }
+      .c .hero .header, .b .topbar { flex-wrap: wrap; }
+      .debug { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const products = [
+      { id: 1, name: "Coca-Cola 1,5 L", price: 14000, unit: "dona", emoji: "🥤", stock: "24 dona" },
+      { id: 2, name: "Pomidor", price: 18000, unit: "kg", emoji: "🍅", stock: "13 kg" },
+      { id: 3, name: "Non", price: 4000, unit: "dona", emoji: "🍞", stock: "32 dona" },
+      { id: 4, name: "Banan", price: 22000, unit: "kg", emoji: "🍌", stock: "8 kg" },
+      { id: 5, name: "Bolalar mashinasi", price: 45000, unit: "dona", emoji: "🚗", stock: "6 dona" },
+      { id: 6, name: "Pishiriq", price: 9000, unit: "dona", emoji: "🥐", stock: "12 dona" }
+    ];
+    const labels = { A: "A · Yon panel", B: "B · Ro‘yxat", C: "C · Katta tugmalar" };
+    const state = { variant: new URLSearchParams(location.search).get("variant")?.toUpperCase() || "A", page: "Savdo", cart: [], search: "", modal: null, note: "" };
+    if (!labels[state.variant]) state.variant = "A";
+    const fmt = n => new Intl.NumberFormat("uz-UZ").format(n) + " so‘m";
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const sum = () => state.cart.reduce((n, item) => n + item.price * item.qty, 0);
+    const nav = () => ["Savdo", "Qarzlar", "Tovarlar", "Kun yakuni"].map(p => `<button class="${state.page === p ? "active" : ""}" data-page="${p}">${p}</button>`).join("");
+    const items = () => state.cart.length ? state.cart.map((item, index) => `<div class="cart-line"><div><strong>${esc(item.name)}</strong><div class="muted tiny">${item.qty} ${item.unit} × ${fmt(item.price)}</div></div><div><span class="money">${fmt(item.price * item.qty)}</span> <button aria-label="${esc(item.name)}ni olib tashlash" data-remove="${index}">×</button></div></div>`).join("") : '<p class="muted">Savatcha bo‘sh. Mahsulot tanlang.</p>';
+    const cart = () => `<h2>Savatcha <span class="pill">${state.cart.length} mahsulot</span></h2><div class="cart-items">${items()}</div><div class="total"><span>Jami</span><strong class="money">${fmt(sum())}</strong></div><button class="primary checkout" data-checkout ${!state.cart.length ? "disabled" : ""}>To‘lovga o‘tish →</button><p class="muted tiny">Naqd · Karta · Qarz · Aralash to‘lov</p>`;
+    const filtered = () => products.filter(p => p.name.toLocaleLowerCase("uz").includes(state.search.toLocaleLowerCase("uz")));
+    const card = p => `<button class="product" data-add="${p.id}"><span class="emoji">${p.emoji}</span><strong>${esc(p.name)}</strong><small>${p.stock}</small><br><span class="money">${fmt(p.price)} / ${p.unit}</span></button>`;
+    const rows = () => filtered().map(p => `<button class="product-row" data-add="${p.id}"><span class="emoji">${p.emoji}</span><span><strong>${esc(p.name)}</strong><br><small class="muted">${p.stock}</small></span><strong class="money">${fmt(p.price)}</strong><span>＋</span></button>`).join("") || '<p class="muted">Mahsulot topilmadi.</p>';
+    const search = () => `<input class="search" id="search" placeholder="Mahsulot nomini yozing..." aria-label="Mahsulot qidirish" value="${esc(state.search)}">`;
+    function screenA() { return `<div class="screen a"><aside class="rail"><div class="mark">G</div>${["Savdo", "Qarzlar", "Tovarlar", "Kun yakuni"].map((p, i) => `<button class="${state.page === p ? "active" : ""}" data-page="${p}"><b>${["▦", "◷", "▤", "▥"][i]}</b>${p}</button>`).join("")}</aside><main class="content"><header class="header"><div><div class="eyebrow">Gulinur · 1-do‘kon</div><h1>Yangi savdo</h1></div><span class="pill">● Kassa ochiq · Kassir: Dilnoza</span></header>${search()}<p class="eyebrow">Mahsulotlar</p><div class="grid">${filtered().map(card).join("") || '<p>Mahsulot topilmadi.</p>'}</div></main><aside class="cart">${cart()}</aside></div>`; }
+    function screenB() { return `<div class="screen b"><div class="topbar"><div style="display:flex;align-items:center;gap:12px"><div class="mark">G</div><strong>Gulinur POS <span class="tiny" style="opacity:.7">/ 1-do‘kon</span></strong></div><nav class="nav">${nav()}</nav><span class="tiny">Dilnoza · Kassa ochiq</span></div><main class="wrap"><header class="header"><div><div class="eyebrow">Kassir ish joyi</div><h1>Yangi savdo</h1></div><span class="pill">Bugun · 1-do‘kon</span></header><div class="columns"><section>${search()}<p class="eyebrow">Mahsulot nomi / Narxi</p>${rows()}</section><aside class="receipt"><div class="eyebrow">Joriy xarid</div>${cart()}</aside></div></main></div>`; }
+    function screenC() { return `<div class="screen c"><div class="hero"><header class="header"><div><div class="eyebrow">1-do‘kon · Dilnoza</div><h1 style="color:white">Kassa</h1></div><span class="pill">● Savdo davom etmoqda</span></header><nav class="nav" style="margin-top:20px">${nav()}</nav></div><div class="columns"><main>${search()}<div class="tiles">${filtered().map(card).join("") || '<p>Mahsulot topilmadi.</p>'}</div></main><aside class="cart">${cart()}</aside></div></div>`; }
+    function secondary() {
+      const data = {
+        "Qarzlar": [["Madina Karimova", "Telefon: +998 90 123 45 67", "120 000 so‘m"], ["Aziza Xolmatova", "Telefon: +998 91 555 44 33", "45 000 so‘m"]],
+        "Tovarlar": products.slice(0, 4).map(p => [p.name, p.stock, fmt(p.price)]),
+        "Kun yakuni": [["Bugungi savdo", "Sotilgan tovar qiymati", fmt(425000)], ["Naqd", "Kassaga kelib tushgan", fmt(225000)], ["Karta", "Kelib tushgan", fmt(150000)], ["Qarz", "Bugun yozilgan", fmt(50000)]]
+      };
+      return `<div class="screen secondary"><header class="header"><div><div class="eyebrow">1-do‘kon · Dilnoza</div><h1>${state.page}</h1></div><button class="plain" data-page="Savdo">← Savdoga qaytish</button></header><nav class="nav">${nav()}</nav><div class="panel"><h2>${state.page} <span class="pill">Namuna ma’lumotlar</span></h2>${data[state.page].map(row => `<div class="record"><div><strong>${esc(row[0])}</strong><div class="muted tiny">${esc(row[1])}</div></div><span class="money">${esc(row[2])}</span></div>`).join("")}</div></div>`;
+    }
+    function modal() {
+      if (!state.modal) return "";
+      if (state.modal === "quantity") return `<div class="modal-backdrop"><form class="modal" id="quantity-form"><h2>Og‘irlikni kiriting</h2><p class="muted">${esc(state.selected.name)} · ${fmt(state.selected.price)} / kg</p><label for="qty">Tarozidagi og‘irlik (kg)</label><input id="qty" type="number" min="0.001" step="0.001" placeholder="Masalan: 1.250" required autofocus><div class="actions"><button type="button" class="plain" data-close>Bekor qilish</button><button class="primary" type="submit">Savatchaga qo‘shish</button></div></form></div>`;
+      return `<div class="modal-backdrop"><form class="modal" id="payment-form"><h2>To‘lov</h2><p class="muted">Jami: <strong>${fmt(sum())}</strong></p><label for="cash">Naqd (so‘m)</label><input id="cash" type="number" min="0" step="100" value="0"><label for="card">Karta (so‘m)</label><input id="card" type="number" min="0" step="100" value="0"><p class="tiny muted">Qolgan summa qarz sifatida hisoblanadi. Qarz bo‘lsa ism va telefon kerak.</p><label for="customer">Mijoz ismi (qarz bo‘lsa)</label><input id="customer" placeholder="Ism familiya"><label for="phone">Telefon (qarz bo‘lsa)</label><input id="phone" placeholder="+998 90 123 45 67"><div class="actions"><button type="button" class="plain" data-close>Orqaga</button><button class="primary" type="submit">Namuna savdoni yakunlash</button></div></form></div>`;
+    }
+    function render(focusSearch = false) {
+      document.getElementById("app").innerHTML = (state.page === "Savdo" ? { A: screenA, B: screenB, C: screenC }[state.variant]() : secondary()) +
+        `<div class="switcher"><button aria-label="Oldingi ko‘rinish" data-variant="-1">‹</button><span>${labels[state.variant]}</span><button aria-label="Keyingi ko‘rinish" data-variant="1">›</button></div>` +
+        `<details class="debug"><summary>Sinov holati</summary><pre>${esc(JSON.stringify({ ...state, total: sum() }, null, 2))}</pre></details>` + modal() +
+        (state.note ? `<div role="status" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#143d34;color:white;padding:12px 20px;border-radius:12px;z-index:30">${esc(state.note)} <button style="margin-left:12px" data-note-close>×</button></div>` : "");
+      if (focusSearch) document.getElementById("search")?.focus();
+      if (state.modal === "quantity") document.getElementById("qty")?.focus();
+    }
+    document.addEventListener("input", e => {
+      if (e.target.id === "search") { const pos = e.target.selectionStart; state.search = e.target.value; render(true); document.getElementById("search").setSelectionRange(pos, pos); }
+    });
+    document.addEventListener("click", e => {
+      const el = e.target.closest("[data-variant],[data-page],[data-add],[data-remove],[data-checkout],[data-close],[data-note-close]");
+      if (!el) return;
+      if (el.dataset.variant) { const keys = Object.keys(labels); state.variant = keys[(keys.indexOf(state.variant) + Number(el.dataset.variant) + keys.length) % keys.length]; history.replaceState(null, "", "?variant=" + state.variant); }
+      if (el.dataset.page) state.page = el.dataset.page;
+      if (el.dataset.add) { const p = products.find(p => p.id === Number(el.dataset.add)); if (p.unit === "kg") { state.modal = "quantity"; state.selected = p; } else { state.cart.push({ ...p, qty: 1 }); } }
+      if (el.dataset.remove) state.cart.splice(Number(el.dataset.remove), 1);
+      if (el.dataset.checkout !== undefined) state.modal = "payment";
+      if (el.dataset.close !== undefined) state.modal = null;
+      if (el.dataset.noteClose !== undefined) state.note = "";
+      render();
+    });
+    document.addEventListener("submit", e => {
+      e.preventDefault();
+      if (e.target.id === "quantity-form") {
+        const qty = Number(document.getElementById("qty").value);
+        if (qty <= 0) return;
+        state.cart.push({ ...state.selected, qty }); state.modal = null; state.selected = null;
+      }
+      if (e.target.id === "payment-form") {
+        const paid = Number(document.getElementById("cash").value || 0) + Number(document.getElementById("card").value || 0);
+        const debt = sum() - paid;
+        if (debt < 0) { state.note = "To‘lov jami savdodan oshib ketdi"; render(); return; }
+        if (debt > 0 && (!document.getElementById("customer").value.trim() || !document.getElementById("phone").value.trim())) { state.note = "Qarz uchun ism va telefonni kiriting"; render(); return; }
+        state.note = `Namuna: savdo ${fmt(sum())}, to‘landi ${fmt(paid)}, qarz ${fmt(debt)}. Haqiqiy savdo saqlanmadi.`;
+        state.cart = []; state.modal = null;
+      }
+      render();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.target.closest("input, textarea, [contenteditable]")) return;
+      const keys = Object.keys(labels); state.variant = keys[(keys.indexOf(state.variant) + (e.key === "ArrowRight" ? 1 : -1) + keys.length) % keys.length];
+      history.replaceState(null, "", "?variant=" + state.variant); render();
+    });
+    render();
+  </script>
+</body>
+</html>
