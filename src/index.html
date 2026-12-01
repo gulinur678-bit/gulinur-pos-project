@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gulinur POS — sinov</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <nav class="rail" aria-label="Asosiy bo‘limlar">
+      <div class="brand">G</div>
+      <button class="nav-button active" data-page="sale"><span>▦</span>Savdo</button>
+      <button class="nav-button" data-page="debts"><span>◷</span>Qarzlar</button>
+      <button class="nav-button" data-page="products"><span>▤</span>Tovarlar</button>
+      <button class="nav-button" data-page="summary"><span>▥</span>Kun yakuni</button>
+    </nav>
+    <main class="content">
+      <header class="header">
+        <div><div class="eyebrow">Gulinur · 1-do‘kon · lokal sinov</div><h1 id="title">Yangi savdo</h1></div>
+        <span class="status">● Lokal sinov · haqiqiy savdo uchun emas</span>
+      </header>
+      <div id="content"></div>
+    </main>
+    <aside class="cart" id="cart-panel" aria-label="Savatcha"></aside>
+  </div>
+  <div id="overlay"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
